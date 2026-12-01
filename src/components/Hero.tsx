@@ -38,7 +38,6 @@ export const Hero: React.FC = () => {
 
         {/* Subtitle / Value Proposition */}
         <p className="max-w-3xl mx-auto text-base sm:text-xl text-slate-300 font-normal leading-relaxed mb-10">
-          Liderada pelo músico e guitarrista virtuoso <strong className="text-white font-semibold">Matheus Azevedo (Matheus Storm)</strong>, a <strong className="text-cyan-300 font-semibold">Stormprojekt</strong> entrega uma explosão sonora incomparável: do peso visceral do rock clássico e moderno à elegância refinada do jazz, blues e ritmos envolventes.
           A <strong className="text-cyan-300 font-semibold">Stormprojekt</strong> entrega uma explosão sonora incomparável: do peso visceral do rock clássico e moderno à elegância refinada do jazz, blues e ritmos envolventes.
         </p>
 
