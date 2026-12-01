@@ -13,7 +13,7 @@ export const Hero: React.FC = () => {
       <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:32px_32px] opacity-40 pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
-        
+
         {/* Top Floating Badge */}
         <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-cyan-500/30 backdrop-blur-md mb-8 hover:border-cyan-400/60 transition-colors animate-float">
           <span className="flex h-2.5 w-2.5 relative">
@@ -31,13 +31,14 @@ export const Hero: React.FC = () => {
 
         {/* Main Headline */}
         <h1 className="font-display font-black text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-white max-w-5xl mx-auto leading-[1.08] mb-6">
-          A FORÇA DO <span className="bg-gradient-to-r from-storm-cyan via-blue-400 to-cyan-300 bg-clip-text text-transparent text-glow-cyan">ROCK</span>, 
+          A FORÇA DO <span className="bg-gradient-to-r from-storm-cyan via-blue-400 to-cyan-300 bg-clip-text text-transparent text-glow-cyan">ROCK</span>,
           <br className="hidden sm:inline" /> A ALMA DO{' '}
           <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent text-glow-gold">JAZZ & BLUES</span>.
         </h1>
 
         {/* Subtitle / Value Proposition */}
         <p className="max-w-3xl mx-auto text-base sm:text-xl text-slate-300 font-normal leading-relaxed mb-10">
+          Liderada pelo músico e guitarrista virtuoso <strong className="text-white font-semibold">Matheus Azevedo (Matheus Storm)</strong>, a <strong className="text-cyan-300 font-semibold">Stormprojekt</strong> entrega uma explosão sonora incomparável: do peso visceral do rock clássico e moderno à elegância refinada do jazz, blues e ritmos envolventes.
           A <strong className="text-cyan-300 font-semibold">Stormprojekt</strong> entrega uma explosão sonora incomparável: do peso visceral do rock clássico e moderno à elegância refinada do jazz, blues e ritmos envolventes.
         </p>
 
@@ -68,10 +69,13 @@ export const Hero: React.FC = () => {
           </a>
 
           <a
-            href="#player"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-semibold text-base backdrop-blur-md hover:border-cyan-400/50 transition-all duration-300 group"
+            href="https://open.spotify.com/playlist/3dPN8Mmiy9BEoGosARVcky?si=6LMIuvtiRzyW-cCoIz4akw&utm_source=whatsapp&pi=ThX1u2KRSlqwf"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Ouça a playlist PUB 2H da Stormprojekt no Spotify"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white/5 hover:bg-emerald-500/15 border border-white/15 text-white font-semibold text-base backdrop-blur-md hover:border-emerald-400/60 transition-all duration-300 group whitespace-nowrap"
           >
-            <Play className="w-4 h-4 text-cyan-400 fill-cyan-400 group-hover:scale-110 transition-transform" />
+            <Play className="w-4 h-4 text-emerald-400 fill-emerald-400 group-hover:scale-110 transition-transform" />
             <span>Ouvir Repertório</span>
           </a>
         </div>
