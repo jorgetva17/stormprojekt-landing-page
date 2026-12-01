@@ -35,17 +35,31 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, externalError
         return;
       }
 
+      // Garante que o JWT da sessão recém-criada esteja ativo antes da consulta RLS
+      if (data.session) {
+        await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+      }
+
       // Verifica autorização explícita na tabela admin_users (RLS protege leitura apenas do próprio registro)
       const { data: adminRow, error: adminError } = await supabase
         .from('admin_users')
-        .select('user_id')
+        .select('user_id, email')
         .eq('user_id', data.user.id)
         .maybeSingle();
 
-      if (adminError || !adminRow) {
+      if (adminError) {
+        await supabase.auth.signOut();
+        setError(`Erro ao verificar permissão (${adminError.code || 'RLS'}): ${adminError.message}`);
+        return;
+      }
+
+      if (!adminRow) {
         await supabase.auth.signOut();
         setError(
-          'Esta conta não possui permissão administrativa na tabela admin_users. Acesso bloqueado.'
+          `A conta ${data.user.email} (ID: ${data.user.id.slice(0, 8)}...) ainda não está listada na tabela public.admin_users. Execute o INSERT no SQL Editor do Supabase.`
         );
         return;
       }
@@ -176,7 +190,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, externalError
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-storm-cyan via-blue-500 to-cyan-400 text-storm-950 font-display font-extrabold text-sm tracking-wide shadow-lg shadow-cyan-500/25 hover:opacity-95 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-storm-cyan via-blue-500 to-cyan-400 text-storm-950 font-sans font-extrabold text-sm tracking-wide shadow-lg shadow-cyan-500/25 hover:opacity-95 disabled:opacity-60 transition-all flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
