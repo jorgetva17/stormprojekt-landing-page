@@ -30,6 +30,7 @@ export interface RepertoireItem {
   artist: string;
   genre: string;
   highlight: boolean;
+  spotify_url?: string | null;
   created_at?: string;
 }
 

@@ -161,8 +161,13 @@ CREATE TABLE IF NOT EXISTS public.repertoire (
   artist TEXT NOT NULL,
   genre TEXT NOT NULL,
   highlight BOOLEAN NOT NULL DEFAULT false,
+  spotify_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Garante a coluna spotify_url em instalações já existentes
+ALTER TABLE public.repertoire
+  ADD COLUMN IF NOT EXISTS spotify_url TEXT;
 
 ALTER TABLE public.repertoire ENABLE ROW LEVEL SECURITY;
 

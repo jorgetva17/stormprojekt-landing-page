@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Music, Disc3, Check, Sparkles, Copy, CheckCheck } from 'lucide-react';
+import { Search, Music, Disc3, Check, Sparkles, Copy, CheckCheck, Play } from 'lucide-react';
 import { useBandData } from '../context/BandDataContext';
 
 export const SetlistExplorer: React.FC = () => {
@@ -156,7 +156,20 @@ export const SetlistExplorer: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="shrink-0 ml-2">
+                <div className="shrink-0 ml-2 flex items-center gap-2">
+                  {song.spotify_url && (
+                    <a
+                      href={song.spotify_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      title={`Ouvir ${song.title} no Spotify`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold transition-colors"
+                    >
+                      <Play className="w-3 h-3 fill-emerald-400 text-emerald-400" />
+                      <span>Spotify</span>
+                    </a>
+                  )}
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all ${
                       isSelected
