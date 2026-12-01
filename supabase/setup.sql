@@ -271,7 +271,25 @@ CREATE POLICY "Admin exclui midias"
   );
 
 -- -----------------------------------------------------------------------------
--- 6. STORAGE BUCKET PARA UPLOAD DE VÍDEOS E CAPAS DOS SHOWS
+-- 6. ÍNDICES DE PERFORMANCE (Supabase Postgres Best Practices)
+-- -----------------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS shows_event_date_idx
+  ON public.shows (event_date ASC);
+
+CREATE INDEX IF NOT EXISTS rhythms_sort_order_idx
+  ON public.rhythms (sort_order ASC);
+
+CREATE INDEX IF NOT EXISTS repertoire_created_at_idx
+  ON public.repertoire (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS repertoire_genre_created_at_idx
+  ON public.repertoire (genre, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS media_items_sort_created_idx
+  ON public.media_items (sort_order ASC, created_at DESC);
+
+-- -----------------------------------------------------------------------------
+-- 7. STORAGE BUCKET PARA UPLOAD DE VÍDEOS E CAPAS DOS SHOWS
 -- Limite de 50 MB por arquivo (compatível com plano Free do Supabase)
 -- -----------------------------------------------------------------------------
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
