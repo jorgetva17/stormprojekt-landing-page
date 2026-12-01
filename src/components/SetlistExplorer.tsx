@@ -1,83 +1,29 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Music, Disc3, Check, Plus, Share2, Sparkles, Filter, Copy, CheckCheck } from 'lucide-react';
-
-interface SongItem {
-  id: string;
-  title: string;
-  artist: string;
-  genre: 'Rock Internacional' | 'Rock Nacional' | 'Jazz & Bossa' | 'Blues & Soul' | 'Pop & Grooves';
-  highlight?: boolean;
-}
-
-const SETLIST_DATA: SongItem[] = [
-  // Rock Internacional
-  { id: '1', title: 'Whole Lotta Love', artist: 'Led Zeppelin', genre: 'Rock Internacional', highlight: true },
-  { id: '2', title: 'Bohemian Rhapsody', artist: 'Queen', genre: 'Rock Internacional', highlight: true },
-  { id: '3', title: 'Sultans of Swing', artist: 'Dire Straits', genre: 'Rock Internacional', highlight: true },
-  { id: '4', title: 'Comfortably Numb', artist: 'Pink Floyd', genre: 'Rock Internacional', highlight: true },
-  { id: '5', title: 'Sweet Child O\' Mine', artist: 'Guns N\' Roses', genre: 'Rock Internacional' },
-  { id: '6', title: 'Everlong', artist: 'Foo Fighters', genre: 'Rock Internacional' },
-  { id: '7', title: 'Come Together', artist: 'The Beatles', genre: 'Rock Internacional' },
-  { id: '8', title: 'Are You Gonna Go My Way', artist: 'Lenny Kravitz', genre: 'Rock Internacional' },
-  { id: '9', title: 'Highway to Hell', artist: 'AC/DC', genre: 'Rock Internacional' },
-  { id: '10', title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', genre: 'Rock Internacional' },
-
-  // Rock Nacional
-  { id: '11', title: 'Proibida Pra Mim', artist: 'Charlie Brown Jr.', genre: 'Rock Nacional', highlight: true },
-  { id: '12', title: 'Tempo Perdido', artist: 'Legião Urbana', genre: 'Rock Nacional', highlight: true },
-  { id: '13', title: 'Bete Balanço', artist: 'Barão Vermelho', genre: 'Rock Nacional', highlight: true },
-  { id: '14', title: 'Primeiros Erros', artist: 'Capital Inicial', genre: 'Rock Nacional' },
-  { id: '15', title: 'Admirável Chip Novo', artist: 'Pitty', genre: 'Rock Nacional' },
-  { id: '16', title: 'Sonífera Ilha', artist: 'Titãs', genre: 'Rock Nacional' },
-  { id: '17', title: 'Óculos', artist: 'Os Paralamas do Sucesso', genre: 'Rock Nacional' },
-  { id: '18', title: 'Exagerado', artist: 'Cazuza', genre: 'Rock Nacional', highlight: true },
-
-  // Jazz & Bossa
-  { id: '19', title: 'Fly Me to the Moon', artist: 'Frank Sinatra', genre: 'Jazz & Bossa', highlight: true },
-  { id: '20', title: 'Autumn Leaves', artist: 'Miles Davis / Cannonball', genre: 'Jazz & Bossa' },
-  { id: '21', title: 'Take Five', artist: 'Dave Brubeck', genre: 'Jazz & Bossa', highlight: true },
-  { id: '22', title: 'Wave', artist: 'Tom Jobim', genre: 'Jazz & Bossa' },
-  { id: '23', title: 'Garota de Ipanema (Jazz Reimagined)', artist: 'Tom Jobim & Vinicius', genre: 'Jazz & Bossa' },
-  { id: '24', title: 'Breezin\'', artist: 'George Benson', genre: 'Jazz & Bossa', highlight: true },
-  { id: '25', title: 'What a Wonderful World', artist: 'Louis Armstrong', genre: 'Jazz & Bossa' },
-  { id: '26', title: 'Don\'t Know Why', artist: 'Norah Jones', genre: 'Jazz & Bossa' },
-
-  // Blues & Soul
-  { id: '27', title: 'Pride and Joy', artist: 'Stevie Ray Vaughan', genre: 'Blues & Soul', highlight: true },
-  { id: '28', title: 'The Thrill Is Gone', artist: 'B.B. King', genre: 'Blues & Soul', highlight: true },
-  { id: '29', title: 'Still Got the Blues', artist: 'Gary Moore', genre: 'Blues & Soul', highlight: true },
-  { id: '30', title: 'Little Wing', artist: 'Jimi Hendrix', genre: 'Blues & Soul' },
-  { id: '31', title: 'Crossroads', artist: 'Eric Clapton / Cream', genre: 'Blues & Soul' },
-  { id: '32', title: 'Ain\'t No Sunshine', artist: 'Bill Withers', genre: 'Blues & Soul' },
-  { id: '33', title: 'You Know I\'m No Good', artist: 'Amy Winehouse', genre: 'Blues & Soul', highlight: true },
-
-  // Pop & Grooves
-  { id: '34', title: 'Descobridor dos Sete Mares', artist: 'Tim Maia', genre: 'Pop & Grooves', highlight: true },
-  { id: '35', title: 'Superstition', artist: 'Stevie Wonder', genre: 'Pop & Grooves', highlight: true },
-  { id: '36', title: 'Uptown Funk', artist: 'Bruno Mars / Mark Ronson', genre: 'Pop & Grooves', highlight: true },
-  { id: '37', title: 'Get Lucky', artist: 'Daft Punk', genre: 'Pop & Grooves' },
-  { id: '38', title: 'Não Quero Dinheiro', artist: 'Tim Maia', genre: 'Pop & Grooves', highlight: true },
-  { id: '39', title: 'Billie Jean (Rock Groove Version)', artist: 'Michael Jackson', genre: 'Pop & Grooves' },
-  { id: '40', title: 'País Tropical', artist: 'Jorge Ben Jor', genre: 'Pop & Grooves' },
-];
+import { Search, Music, Disc3, Check, Sparkles, Copy, CheckCheck } from 'lucide-react';
+import { useBandData } from '../context/BandDataContext';
 
 export const SetlistExplorer: React.FC = () => {
+  const { repertoire } = useBandData();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<string>('Todos');
   const [selectedSongs, setSelectedSongs] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
 
-  const genres = ['Todos', 'Rock Internacional', 'Rock Nacional', 'Jazz & Bossa', 'Blues & Soul', 'Pop & Grooves'];
+  const genres = useMemo(() => {
+    const unique = new Set<string>();
+    repertoire.forEach((song) => unique.add(song.genre));
+    return ['Todos', ...Array.from(unique)];
+  }, [repertoire]);
 
   const filteredSongs = useMemo(() => {
-    return SETLIST_DATA.filter((song) => {
+    return repertoire.filter((song) => {
       const matchesGenre = selectedGenre === 'Todos' || song.genre === selectedGenre;
       const matchesSearch =
         song.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         song.artist.toLowerCase().includes(searchTerm.toLowerCase());
       return matchesGenre && matchesSearch;
     });
-  }, [searchTerm, selectedGenre]);
+  }, [repertoire, searchTerm, selectedGenre]);
 
   const toggleSelectSong = (id: string) => {
     setSelectedSongs((prev) =>
@@ -86,9 +32,11 @@ export const SetlistExplorer: React.FC = () => {
   };
 
   const copySetlistToClipboard = () => {
-    const songObjects = SETLIST_DATA.filter((s) => selectedSongs.includes(s.id));
-    const textList = songObjects.map((s, idx) => `${idx + 1}. ${s.title} - ${s.artist} (${s.genre})`).join('\n');
-    const fullText = `⚡ MEU SETLIST ESCOLHIDO PARA O SHOW COM MATHEUS STORM & STORMPROJEKT ⚡\n\n${textList}\n\nTotal de ${songObjects.length} músicas selecionadas.`;
+    const songObjects = repertoire.filter((s) => selectedSongs.includes(s.id));
+    const textList = songObjects
+      .map((s, idx) => `${idx + 1}. ${s.title} - ${s.artist} (${s.genre})`)
+      .join('\n');
+    const fullText = `⚡ MEU SETLIST ESCOLHIDO PARA O SHOW COM STORM PROJEKT ⚡\n\n${textList}\n\nTotal de ${songObjects.length} músicas selecionadas.`;
 
     navigator.clipboard.writeText(fullText);
     setCopied(true);
@@ -106,7 +54,7 @@ export const SetlistExplorer: React.FC = () => {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-accent uppercase tracking-widest mb-3">
             <Music className="w-3.5 h-3.5 text-cyan-400" />
-            +150 Músicas no Catálogo
+            {repertoire.length > 40 ? `+${repertoire.length}` : '+150'} Músicas no Catálogo
           </div>
           <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight mb-4">
             EXPLORADOR DE <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-amber-300 bg-clip-text text-transparent">REPERTÓRIO & SETLIST</span>

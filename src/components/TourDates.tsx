@@ -1,77 +1,11 @@
 import React from 'react';
-import { Calendar, MapPin, Clock, Ticket, ShieldAlert, Sparkles, ExternalLink, ArrowRight, Instagram } from 'lucide-react';
-
-interface GigDate {
-  id: string;
-  day: string;
-  month: string;
-  year: string;
-  title: string;
-  venue: string;
-  city: string;
-  type: 'Público' | 'Privado (Fechado)';
-  status: 'Confirmado' | 'Ingressos Abertos' | 'Data Fechada';
-}
-
-const GIGS: GigDate[] = [
-  {
-    id: 'gig-1',
-    day: '12',
-    month: 'DEZ',
-    year: '2026',
-    title: 'Festival Storm Rock & Blues Experience',
-    venue: 'Palco Arena Boulevard',
-    city: 'São Paulo - SP',
-    type: 'Público',
-    status: 'Ingressos Abertos',
-  },
-  {
-    id: 'gig-2',
-    day: '19',
-    month: 'DEZ',
-    year: '2026',
-    title: 'Noite de Gala & Confraternização Corporativa',
-    venue: 'Espaço de Eventos Grand Hyatt',
-    city: 'Campinas - SP',
-    type: 'Privado (Fechado)',
-    status: 'Data Fechada',
-  },
-  {
-    id: 'gig-3',
-    day: '31',
-    month: 'DEZ',
-    year: '2026',
-    title: 'Réveillon das Estrelas • Show da Virada',
-    venue: 'Resort & Beach Lounge',
-    city: 'Litoral Norte - SP',
-    type: 'Público',
-    status: 'Ingressos Abertos',
-  },
-  {
-    id: 'gig-4',
-    day: '16',
-    month: 'JAN',
-    year: '2027',
-    title: 'Casamento Exclusivo: Jazz & Rock Session',
-    venue: 'Fazenda Vila Rica',
-    city: 'Itatiba - SP',
-    type: 'Privado (Fechado)',
-    status: 'Data Fechada',
-  },
-  {
-    id: 'gig-5',
-    day: '06',
-    month: 'FEV',
-    year: '2027',
-    title: 'Storm Pub Rock Sessions ao Vivo',
-    venue: 'The Clock Rock Bar',
-    city: 'São Paulo - SP',
-    type: 'Público',
-    status: 'Confirmado',
-  },
-];
+import { Calendar, MapPin, ArrowRight, Instagram, ExternalLink } from 'lucide-react';
+import { useBandData } from '../context/BandDataContext';
+import { formatShowDateParts } from '../types/content';
 
 export const TourDates: React.FC = () => {
+  const { shows } = useBandData();
+
   return (
     <section id="agenda" className="py-24 relative overflow-hidden bg-storm-900/60 border-t border-white/5">
       {/* Background Accent */}
@@ -109,84 +43,109 @@ export const TourDates: React.FC = () => {
 
         {/* Gig List */}
         <div className="space-y-4">
-          {GIGS.map((gig) => {
-            const isPrivate = gig.type === 'Privado (Fechado)';
-            return (
-              <div
-                key={gig.id}
-                className="glass-panel p-5 sm:p-6 rounded-3xl border border-white/10 hover:border-cyan-400/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 group"
-              >
-                {/* Date block */}
-                <div className="flex items-center gap-5">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-storm-850 to-storm-950 border border-white/15 flex flex-col items-center justify-center text-center shrink-0 group-hover:border-cyan-400/60 transition-colors">
-                    <span className="text-xs uppercase font-accent font-extrabold text-cyan-400 tracking-wider">
-                      {gig.month}
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black font-display text-white leading-none mt-0.5">
-                      {gig.day}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-mono">
-                      {gig.year}
-                    </span>
+          {shows.length === 0 ? (
+            <div className="glass-panel p-10 rounded-3xl border border-white/10 text-center text-slate-300 text-sm">
+              Novas datas serão divulgadas em breve! Consulte disponibilidade para o seu evento no botão abaixo.
+            </div>
+          ) : (
+            shows.map((gig) => {
+              const isPrivate = gig.type === 'Privado (Fechado)';
+              const isDone = gig.status === 'Realizado';
+              const { day, month, year } = formatShowDateParts(gig.event_date);
+              const infoUrl = gig.ticket_or_info_url || 'https://www.instagram.com/stormprojekt';
+              const isCustomUrl = Boolean(
+                gig.ticket_or_info_url && !gig.ticket_or_info_url.includes('instagram.com')
+              );
+
+              return (
+                <div
+                  key={gig.id}
+                  className={`glass-panel p-5 sm:p-6 rounded-3xl border transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 group ${
+                    isDone
+                      ? 'border-white/5 opacity-80 hover:opacity-100'
+                      : 'border-white/10 hover:border-cyan-400/40'
+                  }`}
+                >
+                  {/* Date block */}
+                  <div className="flex items-center gap-5">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-storm-850 to-storm-950 border border-white/15 flex flex-col items-center justify-center text-center shrink-0 group-hover:border-cyan-400/60 transition-colors">
+                      <span className="text-xs uppercase font-accent font-extrabold text-cyan-400 tracking-wider">
+                        {month}
+                      </span>
+                      <span className="text-2xl sm:text-3xl font-black font-display text-white leading-none mt-0.5">
+                        {day}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-mono">
+                        {year}
+                      </span>
+                    </div>
+
+                    {/* Gig Info */}
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                            isPrivate
+                              ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                          }`}
+                        >
+                          {gig.type}
+                        </span>
+                        <span
+                          className={`text-xs font-mono ${
+                            isDone ? 'text-amber-300' : 'text-slate-400'
+                          }`}
+                        >
+                          {gig.status}
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg sm:text-xl font-bold text-white font-display group-hover:text-cyan-300 transition-colors">
+                        {gig.title}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                        <span className="flex items-center gap-1.5 text-slate-300">
+                          <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+                          {gig.venue}
+                        </span>
+                        <span>•</span>
+                        <span className="text-slate-400">{gig.city}</span>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Gig Info */}
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                          isPrivate
-                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                            : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        }`}
+                  {/* Right Action */}
+                  <div className="flex items-center gap-3">
+                    {isPrivate || isDone ? (
+                      <a
+                        href={isDone ? '#midia' : '#orcamento'}
+                        className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold uppercase tracking-wider transition-colors"
                       >
-                        {gig.type}
-                      </span>
-                      <span className="text-xs text-slate-400 font-mono">
-                        {gig.status}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg sm:text-xl font-bold text-white font-display group-hover:text-cyan-300 transition-colors">
-                      {gig.title}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-                      <span className="flex items-center gap-1.5 text-slate-300">
-                        <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-                        {gig.venue}
-                      </span>
-                      <span>•</span>
-                      <span className="text-slate-400">{gig.city}</span>
-                    </div>
+                        <span>{isDone ? 'Ver Vídeos dos Shows' : 'Quero uma Data Similar'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <a
+                        href={infoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-storm-950 text-xs font-bold uppercase tracking-wider shadow-md shadow-cyan-500/20 hover:scale-105 transition-all"
+                      >
+                        {isCustomUrl ? (
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        ) : (
+                          <Instagram className="w-3.5 h-3.5" />
+                        )}
+                        <span>Ver Informações do Show</span>
+                      </a>
+                    )}
                   </div>
                 </div>
-
-                {/* Right Action */}
-                <div className="flex items-center gap-3">
-                  {isPrivate ? (
-                    <a
-                      href="#orcamento"
-                      className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-bold uppercase tracking-wider transition-colors"
-                    >
-                      <span>Quero uma Data Similar</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <a
-                      href="https://www.instagram.com/stormprojekt"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-storm-950 text-xs font-bold uppercase tracking-wider shadow-md shadow-cyan-500/20 hover:scale-105 transition-all"
-                    >
-                      <Instagram className="w-3.5 h-3.5" />
-                      <span>Ver Informações do Show</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         {/* Bottom Banner for Booking Open Dates */}

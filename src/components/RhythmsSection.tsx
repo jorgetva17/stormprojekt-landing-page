@@ -1,64 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Guitar, Music4, Flame, Sparkles, Disc, Check, ArrowRight } from 'lucide-react';
-
-interface GenreDetail {
-  id: string;
-  name: string;
-  badge: string;
-  gradient: string;
-  icon: string;
-  description: string;
-  artistsInfluences: string[];
-  idealFor: string[];
-}
-
-const GENRES: GenreDetail[] = [
-  {
-    id: 'rock',
-    name: 'Rock Clássico & Contemporâneo',
-    badge: 'Energia Pura',
-    gradient: 'from-cyan-500/20 via-blue-600/20 to-transparent border-cyan-500/40',
-    icon: '🎸',
-    description: 'Do peso nostálgico dos anos 70 e 80 às guitarras pulsantes dos anos 90 e 2000. Uma pegada vigorosa que tira todo mundo da cadeira e transforma o palco em arena.',
-    artistsInfluences: ['Led Zeppelin', 'Queen', 'Foo Fighters', 'The Rolling Stones', 'Barão Vermelho', 'Arctic Monkeys', 'Pink Floyd'],
-    idealFor: ['Pista de Casamento', 'Festivais', 'Festas de Aniversário', 'Casas Noturnas & Bares'],
-  },
-  {
-    id: 'jazz',
-    name: 'Jazz Lounge & Bossa / Soul',
-    badge: 'Sofisticação & Elegância',
-    gradient: 'from-amber-500/20 via-yellow-600/20 to-transparent border-amber-500/40',
-    icon: '🎷',
-    description: 'Harmonias complexas, improvisações fluidas e melodias suaves. Perfeito para momentos onde a música é protagonista do bom gosto sem sobrepor as conversas.',
-    artistsInfluences: ['Miles Davis', 'George Benson', 'Frank Sinatra', 'Tom Jobim', 'Jamie Cullum', 'John Coltrane'],
-    idealFor: ['Coquetéis de Boas-Vindas', 'Jantares Corporativos de Gala', 'Recepção de Noivos', 'Vernissages'],
-  },
-  {
-    id: 'blues',
-    name: 'Electric Blues & Chicago Shuffle',
-    badge: 'Alma & Expressividade',
-    gradient: 'from-purple-500/20 via-pink-600/20 to-transparent border-purple-500/40',
-    icon: '⚡',
-    description: 'Bends emotivos, dinâmicas que vão do sussurro ao ápice explosivo e grooves contagiantes que tocam a alma de quem ama a boa música ao vivo.',
-    artistsInfluences: ['Stevie Ray Vaughan', 'B.B. King', 'Gary Moore', 'Eric Clapton', 'Buddy Guy', 'Jimi Hendrix'],
-    idealFor: ['Encontros de Colecionadores & Motoclubes', 'Festivais de Blues & Jazz', 'Eventos Culturais'],
-  },
-  {
-    id: 'fusion',
-    name: 'Multi-Ritmos, Funk & Pop Grooves',
-    badge: 'Pista Fervendo',
-    gradient: 'from-emerald-500/20 via-teal-600/20 to-transparent border-emerald-500/40',
-    icon: '🥁',
-    description: 'O balanço do funk anos 70, o groove do pop moderno e o swing brasileiro. Linhas de baixo marcantes e bateria que convida todos para dançar.',
-    artistsInfluences: ['Tim Maia', 'Stevie Wonder', 'Michael Jackson', 'Bruno Mars', 'Jorge Ben Jor', 'Daft Punk'],
-    idealFor: ['Festas de Formatura', 'Confraternizações de Fim de Ano', 'After-Parties'],
-  },
-];
+import { useBandData } from '../context/BandDataContext';
 
 export const RhythmsSection: React.FC = () => {
-  const [activeGenre, setActiveGenre] = useState<string>('rock');
+  const { rhythms } = useBandData();
+  const [activeGenre, setActiveGenre] = useState<string>('');
 
-  const selectedGenre = GENRES.find((g) => g.id === activeGenre) || GENRES[0];
+  useEffect(() => {
+    if (rhythms.length > 0 && !rhythms.some((r) => r.id === activeGenre)) {
+      setActiveGenre(rhythms[0].id);
+    }
+  }, [rhythms, activeGenre]);
+
+  const selectedGenre = rhythms.find((g) => g.id === activeGenre) || rhythms[0];
 
   return (
     <section id="ritmos" className="py-24 relative overflow-hidden bg-storm-900/50">
@@ -79,96 +33,104 @@ export const RhythmsSection: React.FC = () => {
         </div>
 
         {/* Genre Selector Tabs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10">
-          {GENRES.map((g) => {
-            const isSelected = g.id === activeGenre;
-            return (
-              <button
-                key={g.id}
-                onClick={() => setActiveGenre(g.id)}
-                className={`p-4 sm:p-5 rounded-2xl border text-left transition-all duration-300 relative group overflow-hidden ${
-                  isSelected
-                    ? 'bg-gradient-to-b from-storm-800 to-storm-950 border-cyan-400/80 shadow-xl shadow-cyan-950/40 translate-y-[-2px]'
-                    : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'
-                }`}
-              >
-                <div className="text-2xl sm:text-3xl mb-2">{g.icon}</div>
-                <div className="text-xs uppercase font-accent font-bold tracking-wider text-slate-400 mb-1 group-hover:text-cyan-300 transition-colors">
-                  {g.badge}
-                </div>
-                <div className="text-sm sm:text-base font-bold text-white font-display">
-                  {g.name.split('&')[0]}
-                </div>
-                {isSelected && (
-                  <span className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-amber-400" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Genre In-depth Display */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl relative mb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
-            <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-cyan-300">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                Estilo Selecionado
-              </div>
-              <h3 className="text-2xl sm:text-4xl font-extrabold text-white font-display">
-                {selectedGenre.name}
-              </h3>
-              <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-                {selectedGenre.description}
-              </p>
-
-              <div>
-                <h4 className="text-xs font-accent uppercase text-slate-400 tracking-wider mb-3">
-                  Influências & Artistas Homenageados:
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {selectedGenre.artistsInfluences.map((artist, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 border border-white/10 text-white flex items-center gap-1.5"
-                    >
-                      <Disc className="w-3 h-3 text-cyan-400" />
-                      {artist}
-                    </span>
-                  ))}
-                </div>
-              </div>
+        {rhythms.length > 0 && (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-10">
+              {rhythms.map((g) => {
+                const isSelected = selectedGenre && g.id === selectedGenre.id;
+                return (
+                  <button
+                    key={g.id}
+                    onClick={() => setActiveGenre(g.id)}
+                    className={`p-4 sm:p-5 rounded-2xl border text-left transition-all duration-300 relative group overflow-hidden ${
+                      isSelected
+                        ? 'bg-gradient-to-b from-storm-800 to-storm-950 border-cyan-400/80 shadow-xl shadow-cyan-950/40 translate-y-[-2px]'
+                        : 'bg-white/5 border-white/5 hover:bg-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <div className="text-2xl sm:text-3xl mb-2">{g.icon}</div>
+                    <div className="text-xs uppercase font-accent font-bold tracking-wider text-slate-400 mb-1 group-hover:text-cyan-300 transition-colors">
+                      {g.badge}
+                    </div>
+                    <div className="text-sm sm:text-base font-bold text-white font-display">
+                      {g.name.split('&')[0]}
+                    </div>
+                    {isSelected && (
+                      <span className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-400 to-amber-400" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-black/40 border border-white/10 space-y-4">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-amber-300 font-accent flex items-center gap-2">
-                <Flame className="w-4 h-4 text-amber-400" />
-                Ideal Para Este Momento:
-              </h4>
-              <ul className="space-y-2.5">
-                {selectedGenre.idealFor.map((item, idx) => (
-                  <li key={idx} className="flex items-center gap-3 text-sm text-slate-200">
-                    <span className="p-1 rounded-md bg-cyan-500/20 text-cyan-400">
-                      <Check className="w-3.5 h-3.5" />
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="pt-3">
-                <a
-                  href="#orcamento"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-white text-xs font-bold uppercase tracking-wider transition-all"
-                >
-                  <span>Incluir esse estilo no meu evento</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
+            {/* Selected Genre In-depth Display */}
+            {selectedGenre && (
+              <div className="glass-panel rounded-3xl p-6 sm:p-10 border border-white/10 shadow-2xl relative mb-16">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  
+                  <div className="lg:col-span-7 space-y-5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-cyan-300">
+                      <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                      Estilo Selecionado
+                    </div>
+                    <h3 className="text-2xl sm:text-4xl font-extrabold text-white font-display">
+                      {selectedGenre.name}
+                    </h3>
+                    <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+                      {selectedGenre.description}
+                    </p>
 
-          </div>
-        </div>
+                    {selectedGenre.artists_influences.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-accent uppercase text-slate-400 tracking-wider mb-3">
+                          Influências & Artistas Homenageados:
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {selectedGenre.artists_influences.map((artist, idx) => (
+                            <span
+                              key={idx}
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 border border-white/10 text-white flex items-center gap-1.5"
+                            >
+                              <Disc className="w-3 h-3 text-cyan-400" />
+                              {artist}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="lg:col-span-5 p-6 rounded-2xl bg-black/40 border border-white/10 space-y-4">
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-amber-300 font-accent flex items-center gap-2">
+                      <Flame className="w-4 h-4 text-amber-400" />
+                      Ideal Para Este Momento:
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {selectedGenre.ideal_for.map((item, idx) => (
+                        <li key={idx} className="flex items-center gap-3 text-sm text-slate-200">
+                          <span className="p-1 rounded-md bg-cyan-500/20 text-cyan-400">
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="pt-3">
+                      <a
+                        href="#orcamento"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/50 text-white text-xs font-bold uppercase tracking-wider transition-all"
+                      >
+                        <span>Incluir esse estilo no meu evento</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
         {/* 3 Lineup Formats Cards */}
         <div className="text-center mb-8">

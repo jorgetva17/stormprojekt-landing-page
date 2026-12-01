@@ -1,109 +1,44 @@
 import React, { useState } from 'react';
-import { Instagram, Play, Eye, ExternalLink, Heart, MessageCircle, Sparkles, Video, Camera } from 'lucide-react';
-
-interface MediaItem {
-  id: string;
-  type: 'video' | 'photo';
-  title: string;
-  category: string;
-  caption: string;
-  likes: string;
-  comments: string;
-  tag: string;
-  imageBg: string;
-  url: string;
-  badgeText: string;
-}
-
-const MEDIA_ITEMS: MediaItem[] = [
-  {
-    id: 'media-1',
-    type: 'video',
-    title: 'Solo de Guitarra Eletrizante',
-    category: 'Show ao Vivo',
-    caption: 'Matheus Storm entregando tudo no palco! A energia do rock e o sentimento do blues em cada nota ao vivo.',
-    likes: '1.420',
-    comments: '87',
-    tag: '#MatheusStorm #GuitarSolo #RockVibes',
-    imageBg: 'from-blue-900 via-indigo-950 to-slate-950',
-    url: 'https://www.instagram.com/stormprojekt/reels/',
-    badgeText: 'Assistir Vídeo no Instagram',
-  },
-  {
-    id: 'media-2',
-    type: 'video',
-    title: 'Casamento dos Sonhos: Jazz & Soul',
-    category: 'Casamentos',
-    caption: 'Aquele momento mágico em que os convidados são acolhidos por harmonias sofisticadas de jazz e blues suave.',
-    likes: '980',
-    comments: '64',
-    tag: '#CasamentoInesquecivel #JazzLounge',
-    imageBg: 'from-amber-950 via-stone-900 to-black',
-    url: 'https://www.instagram.com/stormprojekt/reels/',
-    badgeText: 'Assistir Vídeo no Instagram',
-  },
-  {
-    id: 'media-3',
-    type: 'photo',
-    title: 'Backstage & Passagem de Som',
-    category: 'Bastidores',
-    caption: 'Alinhando cada detalhe acústico e timbres valvulados antes do show começar. O som precisa ser perfeito.',
-    likes: '754',
-    comments: '42',
-    tag: '#Stormprojekt #BackstagePass #AudioPro',
-    imageBg: 'from-purple-950 via-slate-900 to-black',
-    url: 'https://www.instagram.com/stormprojekt/',
-    badgeText: 'Ver Foto no Instagram',
-  },
-  {
-    id: 'media-4',
-    type: 'video',
-    title: 'Pista em Chamas com Grooves 70s',
-    category: 'Pista de Dança',
-    caption: 'Quando a banda engata o funk groove e o pop rock nacional, não tem quem fique parado! Pista lotada.',
-    likes: '1.890',
-    comments: '112',
-    tag: '#PistaFervendo #GrooveAoVivo #MusicaBoa',
-    imageBg: 'from-emerald-950 via-teal-900 to-black',
-    url: 'https://www.instagram.com/stormprojekt/reels/',
-    badgeText: 'Assistir Vídeo no Instagram',
-  },
-  {
-    id: 'media-5',
-    type: 'photo',
-    title: 'A Identidade Visual Stormprojekt',
-    category: 'Identidade & Arte',
-    caption: 'A tempestade que começou na paixão pela música agora percorre palcos e corações. Siga @stormprojekt!',
-    likes: '830',
-    comments: '51',
-    tag: '#Stormprojekt #RockAndRoll #Arte',
-    imageBg: 'from-cyan-950 via-slate-900 to-black',
-    url: 'https://www.instagram.com/stormprojekt/',
-    badgeText: 'Ver Foto no Instagram',
-  },
-  {
-    id: 'media-6',
-    type: 'video',
-    title: 'Jam Session de Blues na Madrugada',
-    category: 'Blues Session',
-    caption: 'A espontaneidade do improviso puro. É essa verdade visceral que levamos para cada apresentação ao vivo.',
-    likes: '1.150',
-    comments: '79',
-    tag: '#BluesSession #LiveJam #MatheusAzevedo',
-    imageBg: 'from-rose-950 via-purple-950 to-black',
-    url: 'https://www.instagram.com/stormprojekt/reels/',
-    badgeText: 'Assistir Vídeo no Instagram',
-  },
-];
+import {
+  Instagram,
+  Play,
+  Eye,
+  ExternalLink,
+  Heart,
+  MessageCircle,
+  Sparkles,
+  Video,
+  Camera,
+  X,
+  Calendar,
+} from 'lucide-react';
+import { useBandData } from '../context/BandDataContext';
+import { MediaVideoItem, extractYouTubeId } from '../types/content';
 
 export const MediaGallery: React.FC = () => {
+  const { mediaItems } = useBandData();
   const [selectedFilter, setSelectedFilter] = useState<'Todos' | 'Vídeos' | 'Fotos'>('Todos');
+  const [activeVideoModal, setActiveVideoModal] = useState<MediaVideoItem | null>(null);
 
-  const filteredItems = MEDIA_ITEMS.filter((item) => {
+  const filteredItems = mediaItems.filter((item) => {
     if (selectedFilter === 'Vídeos') return item.type === 'video';
     if (selectedFilter === 'Fotos') return item.type === 'photo';
     return true;
   });
+
+  const canPlayInline = (item: MediaVideoItem) => {
+    if (item.source_type === 'upload') return true;
+    if (item.source_type === 'youtube' && extractYouTubeId(item.media_url)) return true;
+    return false;
+  };
+
+  const getCtaLabel = (item: MediaVideoItem) => {
+    if (item.source_type === 'upload' && item.type === 'video') return 'Assistir Show Agora';
+    if (item.source_type === 'upload' && item.type === 'photo') return 'Ampliar Foto';
+    if (item.source_type === 'youtube') return 'Assistir Vídeo (YouTube)';
+    if (item.type === 'video') return 'Assistir Vídeo no Instagram';
+    return 'Ver Foto no Instagram';
+  };
 
   return (
     <section id="midia" className="py-24 relative overflow-hidden bg-storm-950 border-t border-white/5">
@@ -117,7 +52,7 @@ export const MediaGallery: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-300 text-xs font-accent uppercase tracking-widest mb-3">
               <Instagram className="w-3.5 h-3.5 text-pink-400" />
-              Direto do Feed & Reels
+              Shows Realizados, Feed & Reels
             </div>
             <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight">
               MÍDIA & AÇÕES DA BANDA{' '}
@@ -126,7 +61,7 @@ export const MediaGallery: React.FC = () => {
               </span>
             </h2>
             <p className="text-slate-300 text-base sm:text-lg mt-2 max-w-2xl">
-              Clique em qualquer card abaixo para assistir aos vídeos e ver as fotos das performances diretamente no Instagram oficial da banda.
+              Assista aos vídeos dos shows já realizados diretamente aqui ou explore nossos Reels e bastidores no Instagram oficial.
             </p>
           </div>
 
@@ -171,82 +106,144 @@ export const MediaGallery: React.FC = () => {
           ))}
         </div>
 
-        {/* Media Grid - Cada card é um link direto para o Instagram */}
+        {/* Media Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-panel rounded-2xl overflow-hidden border border-white/10 hover:border-pink-500/60 transition-all duration-300 group flex flex-col hover:shadow-2xl hover:shadow-pink-950/30 hover:-translate-y-1"
-              title={`Clique para abrir no Instagram: ${item.title}`}
-            >
-              {/* Media Card Preview */}
-              <div className={`relative aspect-[4/3] bg-gradient-to-br ${item.imageBg} p-6 flex flex-col justify-between overflow-hidden`}>
-                
-                {/* Visual texture overlay with logo watermark */}
-                <div className="absolute inset-0 opacity-20 flex items-center justify-center pointer-events-none group-hover:scale-110 transition-transform duration-700">
-                  <img
-                    src="/images/Logo_Stormprojekt.jpg"
-                    alt="Storm Projekt"
-                    className="w-48 h-48 object-cover rounded-full filter grayscale"
-                  />
+          {filteredItems.map((item) => {
+            const inlinePlayable = canPlayInline(item);
+            const ytId = extractYouTubeId(item.media_url);
+            const coverImage =
+              item.thumbnail_url ||
+              (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null) ||
+              (item.source_type === 'upload' && item.type === 'photo' ? item.media_url : null);
+
+            const cardContent = (
+              <>
+                {/* Media Card Preview */}
+                <div
+                  className={`relative aspect-[4/3] bg-gradient-to-br ${item.image_bg} p-6 flex flex-col justify-between overflow-hidden`}
+                >
+                  {coverImage ? (
+                    <>
+                      <img
+                        src={coverImage}
+                        alt={item.title}
+                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-storm-950 via-storm-950/60 to-black/30" />
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 opacity-20 flex items-center justify-center pointer-events-none group-hover:scale-110 transition-transform duration-700">
+                      <img
+                        src="/images/Logo_Stormprojekt.jpg"
+                        alt="Storm Projekt"
+                        className="w-48 h-48 object-cover rounded-full filter grayscale"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between relative z-10">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md text-cyan-300 border border-white/15">
+                      {item.category}
+                    </span>
+
+                    <div
+                      className={`w-10 h-10 rounded-full text-white flex items-center justify-center group-hover:scale-110 transition-all shadow-lg ${
+                        inlinePlayable
+                          ? 'bg-cyan-500 shadow-cyan-500/40'
+                          : 'bg-pink-600/90 group-hover:bg-pink-500 shadow-pink-600/30'
+                      }`}
+                    >
+                      {item.type === 'video' ? (
+                        <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                      ) : (
+                        <Eye className="w-4 h-4 text-white" />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 space-y-2">
+                    <h3 className="text-lg font-bold text-white font-display line-clamp-1 group-hover:text-cyan-300 transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-200 line-clamp-2">{item.caption}</p>
+
+                    <div className="pt-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold shadow-md group-hover:scale-105 transition-all ${
+                          inlinePlayable
+                            ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-storm-950'
+                            : 'bg-gradient-to-r from-pink-600 to-purple-600 text-white'
+                        }`}
+                      >
+                        {inlinePlayable ? (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <Instagram className="w-3.5 h-3.5" />
+                        )}
+                        <span>{getCtaLabel(item)}</span>
+                        {!inlinePlayable && <ExternalLink className="w-3 h-3 ml-0.5" />}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between relative z-10">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md text-cyan-300 border border-white/15">
-                    {item.category}
-                  </span>
-                  
-                  {/* Play / Eye indicator with pulse */}
-                  <div className="w-10 h-10 rounded-full bg-pink-600/90 text-white flex items-center justify-center group-hover:scale-110 group-hover:bg-pink-500 transition-all shadow-lg shadow-pink-600/30">
-                    {item.type === 'video' ? (
-                      <Play className="w-4 h-4 fill-white text-white ml-0.5" />
+                {/* Bottom Social Bar */}
+                <div className="p-4 bg-storm-950/95 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                  <div className="flex items-center gap-4">
+                    {item.event_date ? (
+                      <span className="flex items-center gap-1.5 text-cyan-300 font-mono text-[11px]">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {item.event_date.split('-').reverse().join('/')}
+                      </span>
                     ) : (
-                      <Eye className="w-4 h-4 text-white" />
+                      <>
+                        <span className="flex items-center gap-1.5 group-hover:text-pink-400 transition-colors">
+                          <Heart className="w-3.5 h-3.5 text-pink-500 fill-pink-500" />
+                          {item.likes}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          {item.comments}
+                        </span>
+                      </>
                     )}
                   </div>
-                </div>
-
-                <div className="relative z-10 space-y-2">
-                  <h3 className="text-lg font-bold text-white font-display line-clamp-1 group-hover:text-pink-300 transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-300 line-clamp-2">
-                    {item.caption}
-                  </p>
-
-                  {/* High visibility CTA Pill */}
-                  <div className="pt-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 text-white text-xs font-bold shadow-md group-hover:shadow-pink-500/40 group-hover:scale-105 transition-all">
-                      <Instagram className="w-3.5 h-3.5" />
-                      <span>{item.badgeText}</span>
-                      <ExternalLink className="w-3 h-3 ml-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Social Bar */}
-              <div className="p-4 bg-storm-950/95 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
-                <div className="flex items-center gap-4">
-                  <span className="flex items-center gap-1.5 group-hover:text-pink-400 transition-colors">
-                    <Heart className="w-3.5 h-3.5 text-pink-500 fill-pink-500" />
-                    {item.likes}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    {item.comments}
+                  <span className="text-[11px] font-mono text-cyan-400/90 flex items-center gap-1">
+                    <span>{inlinePlayable ? 'Player HD' : '@stormprojekt'}</span>
+                    {!inlinePlayable && (
+                      <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-cyan-400 transition-colors" />
+                    )}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-cyan-400/90 flex items-center gap-1">
-                  <span>@stormprojekt</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-cyan-400 transition-colors" />
-                </span>
-              </div>
-            </a>
-          ))}
+              </>
+            );
+
+            if (inlinePlayable) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveVideoModal(item)}
+                  className="glass-panel text-left rounded-2xl overflow-hidden border border-white/10 hover:border-cyan-400/70 transition-all duration-300 group flex flex-col hover:shadow-2xl hover:shadow-cyan-950/30 hover:-translate-y-1"
+                >
+                  {cardContent}
+                </button>
+              );
+            }
+
+            return (
+              <a
+                key={item.id}
+                href={item.media_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="glass-panel rounded-2xl overflow-hidden border border-white/10 hover:border-pink-500/60 transition-all duration-300 group flex flex-col hover:shadow-2xl hover:shadow-pink-950/30 hover:-translate-y-1"
+                title={`Clique para abrir: ${item.title}`}
+              >
+                {cardContent}
+              </a>
+            );
+          })}
         </div>
 
         {/* Big Banner CTA for Instagram */}
@@ -278,6 +275,76 @@ export const MediaGallery: React.FC = () => {
         </div>
 
       </div>
+
+      {/* Cinema Video / Photo Lightbox Modal for Uploaded Videos & YouTube Embeds */}
+      {activeVideoModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"
+          onClick={() => setActiveVideoModal(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-storm-900 border border-cyan-500/30 rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setActiveVideoModal(null)}
+              className="absolute top-4 right-4 z-20 p-2 rounded-full bg-black/70 text-white hover:text-cyan-400 transition-colors"
+              aria-label="Fechar player"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="aspect-video bg-black flex items-center justify-center">
+              {activeVideoModal.source_type === 'youtube' ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${extractYouTubeId(activeVideoModal.media_url)}?autoplay=1&rel=0`}
+                  title={activeVideoModal.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : activeVideoModal.type === 'photo' ? (
+                <img
+                  src={activeVideoModal.media_url}
+                  alt={activeVideoModal.title}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <video
+                  src={activeVideoModal.media_url}
+                  poster={activeVideoModal.thumbnail_url || undefined}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full"
+                />
+              )}
+            </div>
+
+            <div className="p-6 bg-storm-950 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-xs font-mono text-cyan-400 mb-1">
+                  {activeVideoModal.category}
+                  {activeVideoModal.event_date
+                    ? ` • ${activeVideoModal.event_date.split('-').reverse().join('/')}`
+                    : ''}
+                </div>
+                <h3 className="text-xl font-bold text-white font-display">
+                  {activeVideoModal.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1">{activeVideoModal.caption}</p>
+              </div>
+              <a
+                href="#orcamento"
+                onClick={() => setActiveVideoModal(null)}
+                className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-storm-950 font-bold text-xs uppercase tracking-wider shrink-0 text-center"
+              >
+                Quero no Meu Evento
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
