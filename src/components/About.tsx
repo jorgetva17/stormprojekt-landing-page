@@ -81,10 +81,9 @@ export const About: React.FC = () => {
               Trajetória & Essência
             </div>
 
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight leading-tight">
-              A Mente Por Trás da Tempestade:{' '}
+            <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight leading-tight">
               <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-amber-300 bg-clip-text text-transparent">
-                Matheus Azevedo
+                A Mente Por Trás da Tempestade
               </span>
             </h2>
 
