@@ -42,22 +42,6 @@ export const Hero: React.FC = () => {
           A <strong className="text-cyan-300 font-semibold">Stormprojekt</strong> entrega uma explosão sonora incomparável: do peso visceral do rock clássico e moderno à elegância refinada do jazz, blues e ritmos envolventes.
         </p>
 
-        {/* Key Style Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
-          <span className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-cyan-300 flex items-center gap-1.5">
-            🎸 Rock Clássico & Grunge
-          </span>
-          <span className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-amber-300 flex items-center gap-1.5">
-            🎷 Jazz Lounge & Sophisticated Soul
-          </span>
-          <span className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-purple-300 flex items-center gap-1.5">
-            ⚡ Blues Elétrico & Improvisos
-          </span>
-          <span className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/5 border border-white/10 text-emerald-300 flex items-center gap-1.5">
-            🥁 Grooves Dançantes & Fusion
-          </span>
-        </div>
-
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
           <a
